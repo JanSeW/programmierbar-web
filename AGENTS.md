@@ -148,3 +148,37 @@ Main Directus collections:
 
 Custom colors: black, white, blue, lime, pink, gray
 Breakpoints: xs(520), sm(640), md(768), lg(1024), xl(1280), 2xl(1536), 3xl(2000)
+
+## Cursor Cloud specific instructions
+
+### Services overview
+
+| Service | Directory | Dev command | Port |
+|---|---|---|---|
+| Nuxt Frontend | `nuxt-app/` | `npm run dev` | 3000 |
+| Directus CMS | `directus-cms/` | `npm run start` | 8055 |
+
+### Nuxt App (frontend)
+
+- The Nuxt app defaults to querying the **production Directus** at `https://admin.programmier.bar` when `DIRECTUS_CMS_URL` is not set. No local Directus needed for frontend-only work.
+- `npm install` in `nuxt-app/` triggers `nuxt prepare` via the `postinstall` hook.
+- Lint: `npm run eslint` (existing codebase has pre-existing warnings/errors — these are not regressions).
+- Format: `npm run prettier`.
+
+### Directus CMS (backend)
+
+- Only needed when working on CMS extensions or backend logic.
+- Uses **SQLite** for local development — no external database required.
+- The `schema.json` file has a `data` wrapper that must be unwrapped before applying with `directus schema apply`. The `setup.sh` script handles this automatically.
+- Default admin credentials: `admin@programmier.bar` / `123456`.
+- Extensions must be built before Directus can load them: `cd directus-cms/extensions/directus-extension-programmierbar-bundle && npm run build`.
+
+### Tests
+
+- Jest tests live in `directus-cms/extensions/directus-extension-programmierbar-bundle/` — run with `npm test`.
+- No automated tests exist for the Nuxt app currently.
+
+### Gotchas
+
+- The three npm projects (`nuxt-app/`, `directus-cms/`, and `directus-cms/extensions/directus-extension-programmierbar-bundle/`) each have their own `package-lock.json` and must have `npm install` run separately.
+- Algolia search warnings in Nuxt dev ("Missing apiKey or applicationId") are expected without Algolia credentials configured — they do not break the app.
