@@ -69,7 +69,7 @@ const handleMouseCursor = (event: MouseEvent) => {
                 .composedPath()
                 .reduce<
                     CursorMode | false | undefined
-                >((cursorMode, currentNode) => cursorMode || (currentNode instanceof HTMLElement && cursorModes.find((cursorMode) => currentNode.hasAttribute(`data-cursor-${cursorMode}`))), undefined) ||
+                >((cursorMode, currentNode) => cursorMode || (currentNode instanceof HTMLElement && cursorModes.find((cursorMode) => { const val = currentNode.getAttribute(`data-cursor-${cursorMode}`); return val !== null && val !== 'false'; })), undefined) ||
             'default'
     }
 }
