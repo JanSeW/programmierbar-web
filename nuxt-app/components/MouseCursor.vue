@@ -54,6 +54,14 @@ const delayedDotElement = ref<HTMLDivElement>()
 const cursorMode = ref<CursorMode>()
 
 /**
+ * It checks if a data-cursor-* attribute should activate a cursor mode.
+ */
+const hasActiveCursorAttribute = (node: HTMLElement, mode: CursorMode) => {
+    const attributeValue = node.getAttribute(`data-cursor-${mode}`)
+    return attributeValue !== null && attributeValue.toLowerCase() !== 'false'
+}
+
+/**
  * It handels the movement, visibility and mode of the mouse cursor.
  */
 const handleMouseCursor = (event: MouseEvent) => {
@@ -69,7 +77,13 @@ const handleMouseCursor = (event: MouseEvent) => {
                 .composedPath()
                 .reduce<
                     CursorMode | false | undefined
-                >((cursorMode, currentNode) => cursorMode || (currentNode instanceof HTMLElement && cursorModes.find((cursorMode) => currentNode.hasAttribute(`data-cursor-${cursorMode}`))), undefined) ||
+                >(
+                    (cursorMode, currentNode) =>
+                        cursorMode ||
+                        (currentNode instanceof HTMLElement &&
+                            cursorModes.find((cursorMode) => hasActiveCursorAttribute(currentNode, cursorMode))),
+                    undefined
+                ) ||
             'default'
     }
 }
